@@ -2,6 +2,8 @@
 
 **Nexus Skill Tree** is a premium, interactive RPG-style skill development tracker that transforms traditional learning pathways into a visual progression tree (similar to RPG gaming talent trees). It gamifies self-directed learning and forces a reflection-based **Proof of Work** verification system to prevent mindless task-checking.
 
+🚀 **[Live Demo App](https://nexus-skill-tree-88btmat61-shreyas-j-s-projects1.vercel.app/)** | 📊 **[Interactive Slide Deck Presentation](https://nexus-skill-tree-88btmat61-shreyas-j-s-projects1.vercel.app/slides.html)**
+
 ---
 
 ## 🎮 Key Features
