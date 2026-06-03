@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus Skill Tree - RPG Skill Tracker</title>
+  <!-- Google Fonts: Outfit and Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Background Space Canvas Elements -->
+  <div class="space-background">
+    <div class="stars-layer-1"></div>
+    <div class="stars-layer-2"></div>
+    <div class="nebula-glow-1"></div>
+    <div class="nebula-glow-2"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header Area -->
+    <header class="app-header">
+      <div class="brand-section">
+        <div class="brand-logo">🌌</div>
+        <div>
+          <h1 id="app-title">NEXUS SKILL TREE</h1>
+          <p class="brand-subtitle">Level up your real-world skills</p>
+        </div>
+      </div>
+
+      <div class="character-widget">
+        <div class="avatar-container">
+          <span class="avatar-emoji" id="user-avatar">🧙</span>
+          <button class="edit-avatar-btn" id="edit-profile-btn" title="Edit Profile">✏️</button>
+        </div>
+        <div class="char-details">
+          <div class="char-name-row">
+            <span class="char-title">LVL</span>
+            <span class="char-level" id="char-level-val">1</span>
+            <span class="char-name" id="char-name-val">Acolyte Developer</span>
+          </div>
+          <div class="xp-progress-container">
+            <div class="xp-bar">
+              <div class="xp-fill" id="xp-fill-bar" style="width: 0%"></div>
+            </div>
+            <div class="xp-text">
+              <span id="xp-current">0</span> / <span id="xp-target">1000</span> XP
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="preset-selector-wrapper">
+          <label for="preset-select">Path</label>
+          <select id="preset-select" class="custom-select">
+            <!-- Populated via JS -->
+          </select>
+        </div>
+
+        <button class="icon-btn" id="mute-btn" title="Toggle Sound">
+          <span class="icon-icon">🔊</span>
+        </button>
+
+        <button class="icon-btn warning-hover" id="reset-btn" title="Reset Progress">
+          <span class="icon-icon">🔄</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace-layout">
+      <!-- Tree Canvas Container -->
+      <section class="canvas-container card-panel">
+        <div class="canvas-header">
+          <div class="tree-info">
+            <span class="tree-icon" id="current-tree-icon">💻</span>
+            <span class="tree-name" id="current-tree-name">Code Arcanist</span>
+          </div>
+          <div class="canvas-instructions">
+            <span>Scroll to Zoom • Drag to Pan</span>
+            <button class="text-btn" id="recenter-btn">Recenter View</button>
+          </div>
+        </div>
+
+        <div class="svg-wrapper">
+          <svg id="skill-tree-svg" class="interactive-svg" width="100%" height="100%">
+            <!-- SVG Filter for drop shadows -->
+            <defs>
+              <filter id="neon-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="6" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <filter id="node-glow-unlocked" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="8" result="blur" />
+                <feComponentTransfer in="blur" result="glow">
+                  <feFuncA type="linear" slope="0.6"/>
+                </feComponentTransfer>
+                <feMerge>
+                  <feMergeNode in="glow" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            <!-- Viewport contains translation & scale transformations -->
+            <g class="viewport">
+              <g class="connections-group"></g>
+              <g class="nodes-group"></g>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Skill Info Sidebar -->
+      <aside class="detail-sidebar card-panel" id="detail-sidebar">
+        <!-- Sidebar Empty State -->
+        <div class="sidebar-empty-state" id="sidebar-empty">
+          <div class="empty-icon">🔍</div>
+          <h3>Select a Skill Node</h3>
+          <p>Click on any node in the skill tree to view requirements, complete tasks, study resources, and level up.</p>
+          
+          <div class="chronicle-ledger-container" id="sidebar-ledger">
+            <h4 class="ledger-header">Chronicle Ledger</h4>
+            <div class="ledger-timeline" id="ledger-timeline-list">
+              <!-- Dynamically populated via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Content (Hidden by default) -->
+        <div class="sidebar-content hidden" id="sidebar-content">
+          <div class="skill-header">
+            <div class="skill-title-block">
+              <h2 id="skill-name">Frontend Engineering</h2>
+              <div class="skill-meta">
+                <span class="skill-tier" id="skill-tier-badge">Tier 2</span>
+                <span class="skill-level-count" id="skill-level-badge">Lvl 0 / 5</span>
+              </div>
+            </div>
+            <div class="status-indicator locked" id="skill-status-tag">LOCKED</div>
+          </div>
+
+          <p class="skill-desc" id="skill-description">
+            Complete previous skills to unlock this pathway. Master semantic markup, responsive design, and CSS logic.
+          </p>
+
+          <!-- Prerequisite warning if locked -->
+          <div class="prereq-warning hidden" id="prereq-warning">
+            <span class="warning-icon">⚠️</span>
+            <span class="warning-text">Requires: <strong id="prereq-list">Programming Basics</strong></span>
+          </div>
+
+          <!-- Progress Block -->
+          <div class="skill-progress-section">
+            <div class="section-title-row">
+              <h4>Skill Progression</h4>
+              <span class="xp-val" id="skill-xp-val">+150 XP per Lvl</span>
+            </div>
+            <div class="level-progress-bar">
+              <div class="level-fill" id="skill-level-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Tasks Checklist -->
+          <div class="tasks-section">
+            <h4>Milestones & Tasks</h4>
+            <ul class="task-list" id="task-list">
+              <!-- Dynamically rendered -->
+            </ul>
+          </div>
+
+          <!-- Upgrade Button Block -->
+          <div class="action-section">
+            <button class="upgrade-btn" id="upgrade-btn" disabled>
+              <span class="btn-text">UNLOCK PATHWAY</span>
+              <span class="btn-subtext" id="upgrade-btn-subtext">Complete all tasks first</span>
+            </button>
+          </div>
+
+          <!-- Learning Resources -->
+          <div class="resources-section">
+            <h4>Recommended Spellbooks (Resources)</h4>
+            <div class="resources-grid" id="resources-grid">
+              <!-- Dynamically rendered -->
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Level Up Modal Window -->
+  <div class="modal-overlay hidden" id="level-up-modal">
+    <div class="modal-card">
+      <div class="modal-effects">
+        <div class="glow-ring"></div>
+        <div class="particles-container" id="modal-particles"></div>
+      </div>
+      <div class="modal-content">
+        <span class="modal-badge">⭐ LEVEL UNLOCKED ⭐</span>
+        <h2 class="level-title">CONGRATULATIONS!</h2>
+        <p class="level-message">You have ascended to level</p>
+        <div class="huge-level-num" id="modal-level-num">2</div>
+        <p class="level-title-name" id="modal-title-name">Journeyman Developer</p>
+        <button class="glow-btn" id="modal-close-btn">CONTINUE ASCENSION</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Edit Dialog -->
+  <div class="modal-overlay hidden" id="profile-modal">
+    <div class="modal-card mini-card">
+      <div class="modal-content">
+        <h2>Customise Character</h2>
+        
+        <div class="form-group">
+          <label for="profile-name-input">Character Name</label>
+          <input type="text" id="profile-name-input" class="custom-input" placeholder="Your name...">
+        </div>
+
+        <div class="form-group">
+          <label>Choose Avatar Emoji</label>
+          <div class="avatar-select-grid">
+            <button class="avatar-select-btn">🧙</button>
+            <button class="avatar-select-btn">🥷</button>
+            <button class="avatar-select-btn">🧑‍💻</button>
+            <button class="avatar-select-btn">👩‍🎨</button>
+            <button class="avatar-select-btn">🏋️</button>
+            <button class="avatar-select-btn">⚡</button>
+            <button class="avatar-select-btn">👾</button>
+            <button class="avatar-select-btn">🦊</button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="text-btn" id="profile-cancel-btn">Cancel</button>
+          <button class="glow-btn small-btn" id="profile-save-btn">Save Changes</button>
+        </div>
+      </div>
+  </div>
+
+  <!-- Proof of Work Verification Modal -->
+  <div class="modal-overlay hidden" id="proof-modal">
+    <div class="modal-card">
+      <div class="modal-content">
+        <span class="modal-badge" id="proof-modal-badge">PROOF OF ASCENSION</span>
+        <h2 id="proof-modal-title">Verify: Programming Arcana</h2>
+        <p class="modal-message">Provide evidence of your accomplishments to level up this skill.</p>
+        
+        <div class="form-group">
+          <label for="proof-link-input">Proof Link (GitHub, ArtStation, blog, etc.)</label>
+          <input type="url" id="proof-link-input" class="custom-input" placeholder="https://github.com/... or https://..." required>
+        </div>
+
+        <div class="form-group">
+          <label for="proof-notes-input">Reflection & Notes</label>
+          <textarea id="proof-notes-input" class="custom-input custom-textarea" rows="3" placeholder="What did you build or learn? Summarize your journey..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="proof-rating-input">Focus State / Training Quality</label>
+          <div class="range-slider-container">
+            <input type="range" id="proof-rating-input" min="1" max="5" value="4" class="custom-range">
+            <div class="slider-labels">
+              <span id="slider-rating-desc">⭐⭐⭐⭐ (4 - Deep Focus)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions full-width">
+          <button class="text-btn" id="proof-cancel-btn">Cancel</button>
+          <button class="glow-btn small-btn" id="proof-submit-btn">Verify & Level Up</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS Modules -->
+  <script src="app.js"></script>
+</body>
+</html>

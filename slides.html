@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus Skill Tree - Presentation Deck</title>
+  <!-- Google Fonts: Outfit and Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ==========================================================================
+       Design System & Variables (Matching Nexus Cosmic Theme)
+       ========================================================================== */
+    :root {
+      --font-family-title: 'Outfit', sans-serif;
+      --font-family-body: 'Inter', sans-serif;
+      --bg-base: #060713;
+      --bg-surface: rgba(14, 16, 37, 0.7);
+      --color-primary: hsl(263, 90%, 65%);
+      --color-secondary: hsl(180, 100%, 40%);
+      --color-gold: hsl(43, 96%, 56%);
+      --text-main: #f1f3f9;
+      --text-muted: #94a3b8;
+      --transition-slide: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-family-body);
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    /* ==========================================================================
+       Animated Parallax Nebula Background
+       ========================================================================== */
+    .space-background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .nebula-1 {
+      position: absolute;
+      top: -10%;
+      left: -10%;
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%);
+      filter: blur(80px);
+      animation: float-bg 25s ease-in-out infinite alternate;
+    }
+
+    .nebula-2 {
+      position: absolute;
+      bottom: -10%;
+      right: -10%;
+      width: 900px;
+      height: 900px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.12) 0%, transparent 70%);
+      filter: blur(80px);
+      animation: float-bg 35s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes float-bg {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, -40px) scale(1.08); }
+    }
+
+    .stars {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 
+        150px 250px #fff, 380px 100px rgba(255,255,255,0.7), 850px 450px #fff,
+        1200px 180px rgba(255,255,255,0.8), 1450px 650px #fff, 100px 800px rgba(255,255,255,0.6),
+        650px 900px #fff, 1650px 920px rgba(255,255,255,0.9), 1850px 280px #fff;
+      opacity: 0.4;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+
+    /* ==========================================================================
+       Slide Deck Presentation Layout
+       ========================================================================== */
+    .slides-container {
+      width: 90vw;
+      max-width: 1200px;
+      height: 80vh;
+      max-height: 750px;
+      position: relative;
+      perspective: 1500px;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 28px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+      padding: 3.5rem 4.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translateZ(-200px) rotateX(10deg);
+      pointer-events: none;
+      transition: var(--transition-slide);
+      z-index: 1;
+    }
+
+    /* Active Slide States */
+    .slide.active {
+      opacity: 1;
+      transform: translateZ(0) rotateX(0);
+      pointer-events: auto;
+      z-index: 10;
+    }
+
+    /* Navigation slide history states (moving left/right) */
+    .slide.past {
+      opacity: 0;
+      transform: translateX(-100%) rotateY(-20deg);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .slide.future {
+      opacity: 0;
+      transform: translateX(100%) rotateY(20deg);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* ==========================================================================
+       Typography & Content Layout Elements
+       ========================================================================== */
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 1rem;
+    }
+
+    .slide-category {
+      font-family: var(--font-family-title);
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--color-secondary);
+      text-transform: uppercase;
+    }
+
+    .slide-project-tag {
+      font-family: var(--font-family-title);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.5rem;
+      padding: 1.5rem 0;
+    }
+
+    .slide-title {
+      font-family: var(--font-family-title);
+      font-size: 2.75rem;
+      font-weight: 900;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #ffffff 40%, var(--text-muted) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Slide 1 Cover specific layout */
+    .cover-layout {
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .cover-logo {
+      font-size: 4.5rem;
+      margin-bottom: 1rem;
+      filter: drop-shadow(0 0 15px rgba(124, 58, 237, 0.5));
+      animation: logo-pulse 4s infinite ease-in-out;
+    }
+
+    @keyframes logo-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .cover-title {
+      font-family: var(--font-family-title);
+      font-size: 4rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff 30%, var(--color-primary) 70%, var(--color-secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+    }
+
+    .cover-subtitle {
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      max-width: 650px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.6;
+    }
+
+    .cover-meta {
+      font-size: 0.9rem;
+      color: var(--color-gold);
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* Split column slides layout */
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .content-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      list-style: none;
+    }
+
+    .content-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .bullet-point {
+      width: 8px;
+      height: 8px;
+      background-color: var(--color-secondary);
+      border-radius: 50%;
+      margin-top: 0.55rem;
+      flex-shrink: 0;
+      box-shadow: 0 0 6px var(--color-secondary);
+    }
+
+    .item-desc {
+      font-size: 1rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .item-desc strong {
+      color: #fff;
+    }
+
+    /* Graphical panels matching slide metrics */
+    .gfx-panel {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .gfx-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+    }
+
+    .gfx-icon {
+      font-size: 1.5rem;
+    }
+
+    .gfx-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .gfx-badge {
+      margin-left: auto;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--color-secondary);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    /* Code layout style box */
+    .code-box {
+      background: #090a12;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 1rem;
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: #a78bfa;
+      line-height: 1.4;
+      overflow-x: auto;
+    }
+
+    /* Footer styling */
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 0.75rem;
+    }
+
+    /* ==========================================================================
+       Controls & Presentation Tools
+       ========================================================================== */
+    .presentation-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 90vw;
+      max-width: 1200px;
+      margin-top: 1.5rem;
+      z-index: 100;
+    }
+
+    .nav-btn-group {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .nav-btn:active {
+      transform: translateY(1px);
+    }
+
+    .slide-counter {
+      font-family: var(--font-family-title);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .keyboard-guide {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.03);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .key-badge {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 0.05rem 0.3rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Space parallax backgrounds -->
+  <div class="space-background">
+    <div class="stars"></div>
+    <div class="nebula-1"></div>
+    <div class="nebula-2"></div>
+  </div>
+
+  <!-- Slides viewport -->
+  <div class="slides-container">
+
+    <!-- Slide 1: Cover -->
+    <div class="slide active" id="slide-1">
+      <div class="slide-body cover-layout">
+        <div class="cover-logo">🌌</div>
+        <h1 class="cover-title">NEXUS SKILL TREE</h1>
+        <p class="cover-subtitle">Ascending real-world capabilities through visual gamification and verified proof ledger chronicles.</p>
+        <span class="cover-meta">PROJECT OVERVIEW • DEEP DIVE PRESENTATION DECK</span>
+      </div>
+      <div class="slide-footer">
+        <span>Slide 1 of 10</span>
+        <span>Press Right Arrow or Space to start</span>
+      </div>
+    </div>
+
+    <!-- Slide 2: The Core Problem -->
+    <div class="slide future" id="slide-2">
+      <div class="slide-header">
+        <span class="slide-category">The Problem</span>
+        <span class="slide-project-tag">Nexus Skill Tree</span>
+      </div>
+      <div class="slide-body">
+        <h2 class="slide-title">Why Traditional Trackers Fail</h2>
+        <div class="grid-layout">
+          <ul class="content-list">
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Lack of Engagement:</strong> Standard todo lists and checkmarks feel dry, leading to low retention and high abandonment rates.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Bypassing Milestones:</strong> Users click "Complete" on learning items without recording actual proof or reviewing what they learned.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Disjointed Pathways:</strong> No central, branching roadmap to visualize how skills connect, build on each other, or unlock specialization.</p>
+            </li>
+          </ul>
+          
+          <div class="gfx-panel">
+            <p style="font-size: 0.85rem; font-weight: 700; color: var(--color-gold);">🚨 THE RISK</p>
+            <div class="gfx-row" style="border-color: rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.03);">
+              <span class="gfx-icon">❌</span>
+              <div>
+                <p class="gfx-label" style="color: #fca5a5;">Unverified Progression</p>
+                <p style="font-size: 0.75rem; color: var(--text-muted);">Advancing nodes without proof of work.</p>
+              </div>
+            </div>
+            <div class="gfx-row" style="border-color: rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.03);">
+              <span class="gfx-icon">📉</span>
+              <div>
+                <p class="gfx-label" style="color: #fca5a5;">Loss of Learning Context</p>
+                <p style="font-size: 0.75rem; color: var(--text-muted);">No reflection notes on obstacles encountered.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Slide 2 of 10</span>
+        <span>Nexus RPG Skill Tracker</span>
+      </div>
+    </div>
+
+    <!-- Slide 3: The Gamified Solution -->
+    <div class="slide future" id="slide-3">
+      <div class="slide-header">
+        <span class="slide-category">The Solution</span>
+        <span class="slide-project-tag">Nexus Skill Tree</span>
+      </div>
+      <div class="slide-body">
+        <h2 class="slide-title">Visual Gamification & Flow</h2>
+        <div class="grid-layout">
+          <div class="gfx-panel">
+            <p style="font-size: 0.85rem; font-weight: 700; color: var(--color-secondary);">🎮 RPG PROGRESSION SYSTEM</p>
+            <div class="gfx-row">
+              <span class="gfx-icon">💻</span>
+              <div>
+                <p class="gfx-label">Interactive SVG Tree</p>
+                <p style="font-size: 0.75rem; color: var(--text-muted);">Pan & Zoom layout with glowing connection paths.</p>
+              </div>
+              <span class="gfx-badge">Interactive</span>
+            </div>
+            <div class="gfx-row">
+              <span class="gfx-icon">🔊</span>
+              <div>
+                <p class="gfx-label">Procedural Synth Audio</p>
+                <p style="font-size: 0.75rem; color: var(--text-muted);">Clicks, success double-beeps, and level sweeps.</p>
+              </div>
+              <span class="gfx-badge">Web Audio</span>
+            </div>
+            <div class="gfx-row">
+              <span class="gfx-icon">⭐</span>
+              <div>
+                <p class="gfx-label">Experience Points (XP) & Levels</p>
+                <p style="font-size: 0.75rem; color: var(--text-muted);">Level up character ranks from Script Novice to Master.</p>
+              </div>
+              <span class="gfx-badge">+XP Rewards</span>
+            </div>
+          </div>
+
+          <ul class="content-list">
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Visual Branches:</strong> Predefined path templates (Developer, Artist) connect prerequisite nodes. Stroke-dashoffset sweeps show flowing energy.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Immediate Feedback:</strong> Every checked task rings a double-beep arpeggio, satisfying the core gamification loop.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Rank Ascension:</strong> Reaching XP targets displays an animated explosion modal and rewards dynamic title upgrades based on path choices.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Slide 3 of 10</span>
+        <span>Nexus RPG Skill Tracker</span>
+      </div>
+    </div>
+
+    <!-- Slide 4: Target Audience & Use Cases -->
+    <div class="slide future" id="slide-4">
+      <div class="slide-header">
+        <span class="slide-category">Audience</span>
+        <span class="slide-project-tag">Nexus Skill Tree</span>
+      </div>
+      <div class="slide-body">
+        <h2 class="slide-title">Who is Nexus Built For?</h2>
+        <div class="grid-layout">
+          <ul class="content-list">
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Self-Directed Autodidacts:</strong> Independent students studying programming, drawing, or languages who need a structured, visually engaging way to organize their learning paths.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Bootcamps & Mentorships:</strong> Instructors who want students to maintain a local, verifiable journal of project submissions and reflection exercises.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>CorporateUpskilling Teams:</strong> Managers tracking employee progress through structured competency trees (e.g. Frontend to DevOps transitions) with links to actual work portfolios.</p>
+            </li>
+          </ul>
+          
+          <div class="gfx-panel">
+            <p style="font-size: 0.85rem; font-weight: 700; color: var(--color-gold);">💡 ADOPTION ADVANTAGES</p>
+            <div class="gfx-row">
+              <span class="gfx-icon">📅</span>
+              <p style="font-size: 0.75rem; color: var(--text-main);"><strong>Streak Motivation:</strong> Instant milestone satisfaction encourages daily study rhythms.</p>
+            </div>
+            <div class="gfx-row">
+              <span class="gfx-icon">🗂️</span>
+              <p style="font-size: 0.75rem; color: var(--text-main);"><strong>Central Portfolio:</strong> Replaces spread-out notes files with one offline HTML interactive journal.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Slide 4 of 10</span>
+        <span>Nexus RPG Skill Tracker</span>
+      </div>
+    </div>
+
+    <!-- Slide 5: The Verification Gate -->
+    <div class="slide future" id="slide-5">
+      <div class="slide-header">
+        <span class="slide-category">Verification</span>
+        <span class="slide-project-tag">Nexus Skill Tree</span>
+      </div>
+      <div class="slide-body">
+        <h2 class="slide-title">The Proof of Work Gate</h2>
+        <div class="grid-layout">
+          <ul class="content-list">
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Evidence Submission:</strong> Upgrading blocks progression until a Proof Link (e.g. GitHub repos, design portfolios, or practice documents) is provided.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Reflection Log:</strong> Captures text descriptions of what was learned and what obstacles were encountered during this training phase.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Concentration Slider:</strong> Ranges 1–5 stars. Prompts users to reflect on their focus state quality (e.g. Deep Focus Flow vs. Distracted Training).</p>
+            </li>
+          </ul>
+          
+          <div class="gfx-panel">
+            <p style="font-size: 0.85rem; font-weight: 700; color: var(--color-secondary);">⚙️ INPUT CONTROLS</p>
+            <div class="gfx-row">
+              <span class="gfx-icon">🔗</span>
+              <span class="gfx-label">Proof Link Input</span>
+            </div>
+            <div class="gfx-row">
+              <span class="gfx-icon">📝</span>
+              <span class="gfx-label">Reflective Notes Textarea</span>
+            </div>
+            <div class="gfx-row">
+              <span class="gfx-icon">🎚️</span>
+              <span class="gfx-label">Focus Rating (1 - 5 stars slider)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Slide 5 of 10</span>
+        <span>Nexus RPG Skill Tracker</span>
+      </div>
+    </div>
+
+    <!-- Slide 6: The Chronicle Ledger -->
+    <div class="slide future" id="slide-6">
+      <div class="slide-header">
+        <span class="slide-category">History</span>
+        <span class="slide-project-tag">Nexus Skill Tree</span>
+      </div>
+      <div class="slide-body">
+        <h2 class="slide-title">Chronicle Ledger Timeline</h2>
+        <div class="grid-layout">
+          <div class="gfx-panel">
+            <p style="font-size: 0.85rem; font-weight: 700; color: var(--color-gold);">📜 LEDGER ARCHIVE ENTRY</p>
+            <div class="gfx-row" style="flex-direction: column; align-items: stretch; gap: 0.5rem; border-color: rgba(245, 158, 11, 0.15); background: rgba(245, 158, 11, 0.02);">
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem;">
+                <span style="font-weight: 700; color: var(--color-gold);">Lightweaver (Frontend Web) Lvl 1</span>
+                <span>⭐⭐⭐⭐⭐</span>
+              </div>
+              <p style="font-size: 0.7rem; color: var(--text-muted); line-height: 1.3;">"Completed portfolio grid and interactive navigation links. Learned responsive CSS styling variables."</p>
+              <a href="#" style="font-size: 0.65rem; color: var(--color-secondary); text-decoration: underline; pointer-events: none;">https://github.com/shrey/portfolio</a>
+            </div>
+          </div>
+
+          <ul class="content-list">
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Chronicle Ledger:</strong> Shows a chronological journal logging all previous skill path unlocks when no node is currently selected in the skill tree.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Interactive Timeline Cards:</strong> Ledger items display milestone dates, levels, reflection notes, and star ratings, complete with clickable verification links.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Reflective Portfolio:</strong> Transforms the skill tree from a simple checkbox list into a rich, verifiable historical diary of actual career growth.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Slide 6 of 10</span>
+        <span>Nexus RPG Skill Tracker</span>
+      </div>
+    </div>
+
+    <!-- Slide 7: Deep Dive: Web Audio Synthesis -->
+    <div class="slide future" id="slide-7">
+      <div class="slide-header">
+        <span class="slide-category">Deep Dive</span>
+        <span class="slide-project-tag">Nexus Skill Tree</span>
+      </div>
+      <div class="slide-body">
+        <h2 class="slide-title">Procedural Web Audio Engine</h2>
+        <div class="grid-layout">
+          <ul class="content-list">
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Zero Asset Load Overhead:</strong> The sound system utilizes the browser's built-in Web Audio API to synthesize frequencies dynamically, saving bandwidth and local storage space.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Oscillator Envelopes:</strong> Synthesizes sine, triangle, and sawtooth waves on the fly, applying exponential gain sweeps to shape vintage chime curves.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Ascension Fanfares:</strong> The level-up sequence triggers a powerful sub-bass oscillator sawtooth sweep alongside high-frequency chime sequences.</p>
+            </li>
+          </ul>
+          
+          <div class="code-box">
+// Simple click synthesizer in audioCtx
+const osc = ctx.createOscillator();
+const gain = ctx.createGain();
+osc.type = 'triangle';
+osc.frequency.setValueAtTime(600, t);
+osc.frequency.exponentialRampToValue(150, t + 0.1);
+gain.gain.exponentialRampToValue(0.001, t + 0.1);
+osc.start(t);
+osc.stop(t + 0.12);
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Slide 7 of 10</span>
+        <span>Nexus RPG Skill Tracker</span>
+      </div>
+    </div>
+
+    <!-- Slide 8: Deep Dive: LocalStorage Data Model -->
+    <div class="slide future" id="slide-8">
+      <div class="slide-header">
+        <span class="slide-category">Deep Dive</span>
+        <span class="slide-project-tag">Nexus Skill Tree</span>
+      </div>
+      <div class="slide-body">
+        <h2 class="slide-title">LocalStorage State Caching</h2>
+        <div class="grid-layout">
+          <div class="code-box" style="color: #6ee7b7;">
+{
+  "active_preset": "software-engineer",
+  "char_xp": 180,
+  "char_level": 2,
+  "char_name": "Acolyte Developer",
+  "skills_progress": {
+    "software-engineer": {
+      "fundamentals": {
+        "level": 1,
+        "tasksChecked": [true, true, true]
+      }
+    }
+  },
+  "ledger_logs": [
+    {
+      "timestamp": 1717282431200,
+      "skillName": "Programming Arcana",
+      "proof": "github.com/shrey/calc",
+      "notes": "Built command-line calculator.",
+      "rating": 4
+    }
+  ]
+}
+          </div>
+
+          <ul class="content-list">
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Compact JSON Schema:</strong> Preserves character configuration, progress levels, task checkmark states, and chronicle timeline entries inside single cache entries.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Robust Serialization:</strong> Automatically parses and validates loaded states on DOM load, with fallback seeding logic for missing branches or custom paths.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Offline Persistence:</strong> Keeps logs and progress saved locally inside the user's browser, preventing account requirements or server overhead.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Slide 8 of 10</span>
+        <span>Nexus RPG Skill Tracker</span>
+      </div>
+    </div>
+
+    <!-- Slide 9: Tech Stack & Architecture -->
+    <div class="slide future" id="slide-9">
+      <div class="slide-header">
+        <span class="slide-category">Architecture</span>
+        <span class="slide-project-tag">Nexus Skill Tree</span>
+      </div>
+      <div class="slide-body">
+        <h2 class="slide-title">High Performance, Zero Server</h2>
+        <div class="grid-layout">
+          <div class="gfx-panel">
+            <p style="font-size: 0.85rem; font-weight: 700; color: var(--color-secondary);">⚡ TECH STACK DESIGN</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="gfx-row" style="flex-direction: column; padding: 0.75rem; text-align: center;">
+                <span style="font-size: 1.25rem;">🌐</span>
+                <span style="font-size: 0.75rem; font-weight: 700; margin-top: 0.25rem;">HTML5 & Canvas</span>
+              </div>
+              <div class="gfx-row" style="flex-direction: column; padding: 0.75rem; text-align: center;">
+                <span style="font-size: 1.25rem;">🎨</span>
+                <span style="font-size: 0.75rem; font-weight: 700; margin-top: 0.25rem;">CSS Custom Var</span>
+              </div>
+              <div class="gfx-row" style="flex-direction: column; padding: 0.75rem; text-align: center;">
+                <span style="font-size: 1.25rem;">⚙️</span>
+                <span style="font-size: 0.75rem; font-weight: 700; margin-top: 0.25rem;">Vanilla JS ES6</span>
+              </div>
+              <div class="gfx-row" style="flex-direction: column; padding: 0.75rem; text-align: center;">
+                <span style="font-size: 1.25rem;">📦</span>
+                <span style="font-size: 0.75rem; font-weight: 700; margin-top: 0.25rem;">LocalStorage</span>
+              </div>
+            </div>
+          </div>
+
+          <ul class="content-list">
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Zero Development Friction:</strong> Requires no bundlers, compilation, Node modules, or database configurations. Fully operational directly offline.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>CORS-Bypass Engine:</strong> Structured as a standalone script to completely bypass security constraints of the `file://` protocol.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>SVG Transform Matrix:</strong> Direct event-listeners track mouse wheel zoom factors and coordinates pan vectors smoothly.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Slide 9 of 10</span>
+        <span>Nexus RPG Skill Tracker</span>
+      </div>
+    </div>
+
+    <!-- Slide 10: Future Roadmap -->
+    <div class="slide future" id="slide-10">
+      <div class="slide-header">
+        <span class="slide-category">Roadmap</span>
+        <span class="slide-project-tag">Nexus Skill Tree</span>
+      </div>
+      <div class="slide-body">
+        <h2 class="slide-title">Where We Go Next</h2>
+        <div class="grid-layout">
+          <ul class="content-list">
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Custom Tree Architect:</strong> Build an in-app drag-and-drop designer so users can construct their own bespoke training trees.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Automated API Integrations:</strong> Hook into GitHub, LeetCode, or ArtStation APIs to automatically approve proof submissions.</p>
+            </li>
+            <li class="content-item">
+              <span class="bullet-point"></span>
+              <p class="item-desc"><strong>Team-Based Party Quests:</strong> Share skill paths with a team to embark on shared learning journeys, visual logs, and dashboard stats.</p>
+            </li>
+          </ul>
+          
+          <div class="gfx-panel">
+            <p style="font-size: 0.85rem; font-weight: 700; color: var(--color-gold);">🌟 FUTURE HIGHLIGHT</p>
+            <div class="gfx-row">
+              <span class="gfx-icon">🛡️</span>
+              <div>
+                <p class="gfx-label">Ledger Cryptography</p>
+                <p style="font-size: 0.75rem; color: var(--text-muted);">Cryptographically signed proof ledger logs that can be shared in resumes.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Slide 10 of 10</span>
+        <span>Nexus RPG Skill Tracker</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom controls panel -->
+  <div class="presentation-controls">
+    <div class="keyboard-guide">
+      Use <span class="key-badge">←</span> and <span class="key-badge">→</span> or <span class="key-badge">Space</span> on your keyboard
+    </div>
+    
+    <div class="slide-counter" id="slide-counter-badge">
+      Slide 1 / 10
+    </div>
+
+    <div class="nav-btn-group">
+      <button class="nav-btn" id="prev-slide-btn" title="Previous Slide">←</button>
+      <button class="nav-btn" id="next-slide-btn" title="Next Slide">→</button>
+    </div>
+  </div>
+
+  <!-- JS Slide deck navigation logic -->
+  <script>
+    let currentSlideIndex = 0;
+    const slides = document.querySelectorAll('.slide');
+    const counterBadge = document.getElementById('slide-counter-badge');
+    const totalSlides = slides.length;
+
+    function showSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+
+      currentSlideIndex = index;
+      counterBadge.textContent = `Slide ${currentSlideIndex + 1} / ${totalSlides}`;
+
+      slides.forEach((slide, i) => {
+        slide.classList.remove('active', 'past', 'future');
+        if (i === currentSlideIndex) {
+          slide.classList.add('active');
+        } else if (i < currentSlideIndex) {
+          slide.classList.add('past');
+        } else {
+          slide.classList.add('future');
+        }
+      });
+    }
+
+    function nextSlide() {
+      if (currentSlideIndex < totalSlides - 1) {
+        showSlide(currentSlideIndex + 1);
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlideIndex > 0) {
+        showSlide(currentSlideIndex - 1);
+      }
+    }
+
+    // Keyboard bindings
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
+        e.preventDefault();
+        prevSlide();
+      }
+    });
+
+    // Button click bindings
+    document.getElementById('next-slide-btn').addEventListener('click', nextSlide);
+    document.getElementById('prev-slide-btn').addEventListener('click', prevSlide);
+  </script>
+</body>
+</html>
